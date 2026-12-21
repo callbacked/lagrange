@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagrange: gravity well</title>
+<style>
+:root { --page:#f4f4f2; --text:#1a1b1d; --soft:#65686d; --line:#d8d8d4; --card:#fff; }
+@media (prefers-color-scheme: dark) { :root { --page:#161719; --text:#eeeeec; --soft:#a0a3a8; --line:#34363a; --card:#1f2123; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15px/1.5 -apple-system,system-ui,sans-serif; }
+main { max-width:1160px; margin:auto; padding:36px 24px 120px; }
+h1 { font-size:28px; margin:0; letter-spacing:-.02em; } h2 { font-size:18px; margin:34px 0 14px; }
+p { margin:4px 0 0; color:var(--soft); }
+button { font:inherit; color:inherit; cursor:pointer; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+button:focus-visible { outline:3px solid #3d7dff; outline-offset:2px; }
+button[aria-pressed=true] { box-shadow:0 0 0 2px var(--text); }
+.forms { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px; }
+.form { padding:20px; display:grid; grid-template-columns:140px 1fr; gap:18px; text-align:left; align-items:center; }
+.tile { display:block; border-radius:22.5%; overflow:hidden; background:linear-gradient(var(--bg1),var(--bg2)); }
+.tile svg { display:block; width:100%; height:100%; }
+.form strong, .form small { display:block; } .form small { color:var(--soft); font-size:13.5px; margin:2px 0 12px; }
+.sizes { display:flex; align-items:center; gap:10px; }
+.colors { display:grid; grid-template-columns:repeat(auto-fill,minmax(122px,1fr)); gap:14px; }
+.color { padding:14px; text-align:center; } .color .tile { width:92px; height:92px; margin:0 auto 10px; }
+.menus { display:flex; flex-wrap:wrap; gap:12px; } .menu { display:flex; align-items:center; gap:16px; height:30px; padding:0 16px; border-radius:7px; font-size:13px; }
+.menu svg { width:22px; height:22px; display:block; }
+#tilt { padding:7px 16px; border-radius:8px; margin-top:16px; }
+footer { position:fixed; inset:auto 0 0; background:var(--card); border-top:1px solid var(--line); padding:16px; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+<h1>Gravity well</h1>
+<p>The curve comes from the real two-body equation. It crosses at the Lagrange point between your PC and your Mac.</p>
+<button id="tilt" aria-pressed="false">Tilt the shape</button>
+<h2>Shape</h2><div class="forms" id="forms"></div>
+<h2>Color</h2><div class="colors" id="colors"></div>
+<h2>Menu bar</h2><div class="menus" id="menus"></div>
+</main>
+<footer id="pick" aria-live="polite"></footer>
+<script>
+const D = {"big": "M12.00 50.00L12.06 51.50L12.23 52.98L12.52 54.45L12.93 55.90L13.45 57.31L14.07 58.68L14.81 60.00L15.64 61.27L16.57 62.47L17.60 63.60L18.72 64.65L19.92 65.61L21.19 66.48L22.53 67.26L23.94 67.94L25.41 68.51L26.92 68.96L28.47 69.31L30.06 69.53L31.67 69.64L33.30 69.62L34.93 69.47L36.57 69.20L38.20 68.81L39.81 68.28L41.39 67.63L42.95 66.86L44.46 65.97L45.92 64.96L47.33 63.84L48.68 62.62L49.95 61.31L51.15 59.94L52.27 58.54L53.29 57.13L54.23 55.76L55.06 54.48L55.79 53.31L56.42 52.31L56.94 51.48L57.34 50.83L57.63 50.37L57.81 50.09L57.87 50.00L57.81 49.91L57.63 49.63L57.34 49.17L56.94 48.52L56.42 47.69L55.79 46.69L55.06 45.52L54.23 44.24L53.29 42.87L52.27 41.46L51.15 40.06L49.95 38.69L48.68 37.38L47.33 36.16L45.92 35.04L44.46 34.03L42.95 33.14L41.39 32.37L39.81 31.72L38.20 31.19L36.57 30.80L34.93 30.53L33.30 30.38L31.67 30.36L30.06 30.47L28.47 30.69L26.92 31.04L25.41 31.49L23.94 32.06L22.53 32.74L21.19 33.52L19.92 34.39L18.72 35.35L17.60 36.40L16.57 37.53L15.64 38.73L14.81 40.00L14.07 41.32L13.45 42.69L12.93 44.10L12.52 45.55L12.23 47.02L12.06 48.50Z", "small": "M57.87 50.00L57.91 50.06L58.02 50.24L58.21 50.54L58.48 50.94L58.82 51.45L59.23 52.06L59.71 52.75L60.26 53.49L60.87 54.29L61.55 55.11L62.28 55.93L63.07 56.75L63.90 57.54L64.79 58.29L65.71 58.98L66.67 59.62L67.67 60.19L68.69 60.69L69.73 61.12L70.79 61.46L71.86 61.73L72.93 61.92L74.01 62.03L75.08 62.06L76.14 62.01L77.18 61.89L78.20 61.69L79.19 61.41L80.15 61.07L81.08 60.66L81.96 60.18L82.80 59.64L83.59 59.05L84.32 58.40L84.99 57.70L85.61 56.96L86.16 56.18L86.64 55.36L87.05 54.51L87.39 53.64L87.66 52.75L87.85 51.84L87.96 50.92L88.00 50.00L87.96 49.08L87.85 48.16L87.66 47.25L87.39 46.36L87.05 45.49L86.64 44.64L86.16 43.82L85.61 43.04L84.99 42.30L84.32 41.60L83.59 40.95L82.80 40.36L81.96 39.82L81.08 39.34L80.15 38.93L79.19 38.59L78.20 38.31L77.18 38.11L76.14 37.99L75.08 37.94L74.01 37.97L72.93 38.08L71.86 38.27L70.79 38.54L69.73 38.88L68.69 39.31L67.67 39.81L66.67 40.38L65.71 41.02L64.79 41.71L63.90 42.46L63.07 43.25L62.28 44.07L61.55 44.89L60.87 45.71L60.26 46.51L59.71 47.25L59.23 47.94L58.82 48.55L58.48 49.06L58.21 49.46L58.02 49.76L57.91 49.94Z", "in1": "M16.54 50.00L16.59 51.14L16.71 52.28L16.92 53.40L17.21 54.50L17.58 55.58L18.03 56.64L18.55 57.65L19.15 58.63L19.81 59.56L20.55 60.45L21.35 61.27L22.20 62.04L23.11 62.75L24.08 63.39L25.08 63.96L26.13 64.45L27.21 64.87L28.32 65.21L29.45 65.48L30.61 65.66L31.77 65.76L32.94 65.77L34.11 65.70L35.27 65.55L36.42 65.32L37.56 65.01L38.67 64.62L39.75 64.16L40.79 63.62L41.80 63.01L42.76 62.34L43.67 61.60L44.53 60.81L45.33 59.97L46.06 59.09L46.73 58.16L47.33 57.20L47.85 56.21L48.30 55.20L48.67 54.18L48.96 53.14L49.16 52.10L49.29 51.05L49.33 50.00L49.29 48.95L49.16 47.90L48.96 46.86L48.67 45.82L48.30 44.80L47.85 43.79L47.33 42.80L46.73 41.84L46.06 40.91L45.33 40.03L44.53 39.19L43.67 38.40L42.76 37.66L41.80 36.99L40.79 36.38L39.75 35.84L38.67 35.38L37.56 34.99L36.42 34.68L35.27 34.45L34.11 34.30L32.94 34.23L31.77 34.24L30.61 34.34L29.45 34.52L28.32 34.79L27.21 35.13L26.13 35.55L25.08 36.04L24.08 36.61L23.11 37.25L22.20 37.96L21.35 38.73L20.55 39.55L19.81 40.44L19.15 41.37L18.55 42.35L18.03 43.36L17.58 44.42L17.21 45.50L16.92 46.60L16.71 47.72L16.59 48.86ZM65.39 50.00L65.42 50.60L65.49 51.21L65.60 51.80L65.76 52.39L65.97 52.97L66.22 53.54L66.51 54.09L66.84 54.62L67.21 55.13L67.62 55.62L68.06 56.07L68.54 56.50L69.05 56.90L69.58 57.27L70.14 57.59L70.72 57.88L71.32 58.13L71.94 58.34L72.57 58.50L73.21 58.62L73.86 58.70L74.51 58.73L75.16 58.72L75.81 58.66L76.45 58.56L77.08 58.41L77.69 58.22L78.29 57.98L78.88 57.71L79.44 57.39L79.97 57.04L80.48 56.65L80.95 56.22L81.40 55.76L81.80 55.28L82.18 54.76L82.51 54.22L82.80 53.66L83.05 53.08L83.25 52.48L83.41 51.87L83.53 51.25L83.60 50.63L83.62 50.00L83.60 49.37L83.53 48.75L83.41 48.13L83.25 47.52L83.05 46.92L82.80 46.34L82.51 45.78L82.18 45.24L81.80 44.72L81.40 44.24L80.95 43.78L80.48 43.35L79.97 42.96L79.44 42.61L78.88 42.29L78.29 42.02L77.69 41.78L77.08 41.59L76.45 41.44L75.81 41.34L75.16 41.28L74.51 41.27L73.86 41.30L73.21 41.38L72.57 41.50L71.94 41.66L71.32 41.87L70.72 42.12L70.14 42.41L69.58 42.73L69.05 43.10L68.54 43.50L68.06 43.93L67.62 44.38L67.21 44.87L66.84 45.38L66.51 45.91L66.22 46.46L65.97 47.03L65.76 47.61L65.60 48.20L65.49 48.79L65.42 49.40Z", "in2": "M20.92 50.00L20.95 50.84L21.04 51.67L21.19 52.50L21.40 53.31L21.66 54.10L21.99 54.88L22.37 55.63L22.80 56.35L23.28 57.03L23.81 57.69L24.39 58.30L25.01 58.87L25.67 59.39L26.36 59.87L27.09 60.29L27.85 60.66L28.63 60.98L29.43 61.24L30.25 61.44L31.09 61.59L31.93 61.67L32.77 61.70L33.62 61.66L34.46 61.57L35.29 61.41L36.11 61.20L36.92 60.93L37.70 60.61L38.45 60.23L39.18 59.80L39.88 59.32L40.54 58.79L41.16 58.22L41.73 57.61L42.26 56.95L42.75 56.27L43.18 55.55L43.56 54.81L43.88 54.05L44.15 53.26L44.36 52.46L44.51 51.65L44.60 50.82L44.63 50.00L44.60 49.18L44.51 48.35L44.36 47.54L44.15 46.74L43.88 45.95L43.56 45.19L43.18 44.45L42.75 43.73L42.26 43.05L41.73 42.39L41.16 41.78L40.54 41.21L39.88 40.68L39.18 40.20L38.45 39.77L37.70 39.39L36.92 39.07L36.11 38.80L35.29 38.59L34.46 38.43L33.62 38.34L32.77 38.30L31.93 38.33L31.09 38.41L30.25 38.56L29.43 38.76L28.63 39.02L27.85 39.34L27.09 39.71L26.36 40.13L25.67 40.61L25.01 41.13L24.39 41.70L23.81 42.31L23.28 42.97L22.80 43.65L22.37 44.37L21.99 45.12L21.66 45.90L21.40 46.69L21.19 47.50L21.04 48.33L20.95 49.16ZM68.70 50.00L68.71 50.41L68.76 50.82L68.83 51.23L68.94 51.63L69.07 52.02L69.23 52.40L69.42 52.77L69.63 53.13L69.87 53.47L70.13 53.79L70.42 54.09L70.72 54.38L71.05 54.64L71.39 54.87L71.76 55.08L72.13 55.27L72.52 55.43L72.91 55.56L73.32 55.67L73.73 55.74L74.15 55.79L74.57 55.80L74.99 55.79L75.40 55.74L75.81 55.67L76.22 55.57L76.62 55.44L77.00 55.28L77.38 55.10L77.74 54.89L78.08 54.65L78.41 54.39L78.72 54.11L79.00 53.81L79.26 53.48L79.50 53.14L79.72 52.79L79.90 52.41L80.06 52.03L80.20 51.64L80.30 51.24L80.37 50.83L80.42 50.41L80.43 50.00L80.42 49.59L80.37 49.17L80.30 48.76L80.20 48.36L80.06 47.97L79.90 47.59L79.72 47.21L79.50 46.86L79.26 46.52L79.00 46.19L78.72 45.89L78.41 45.61L78.08 45.35L77.74 45.11L77.38 44.90L77.00 44.72L76.62 44.56L76.22 44.43L75.81 44.33L75.40 44.26L74.99 44.21L74.57 44.20L74.15 44.21L73.73 44.26L73.32 44.33L72.91 44.44L72.52 44.57L72.13 44.73L71.76 44.92L71.39 45.13L71.05 45.36L70.72 45.62L70.42 45.91L70.13 46.21L69.87 46.53L69.63 46.87L69.42 47.23L69.23 47.60L69.07 47.98L68.94 48.37L68.83 48.77L68.76 49.18L68.71 49.59Z", "out1": "M9.94 50.00L10.04 52.05L10.35 54.09L10.86 56.09L11.58 58.04L12.49 59.92L13.59 61.72L14.88 63.42L16.36 64.99L18.00 66.43L19.82 67.72L21.78 68.83L23.90 69.75L26.14 70.47L28.52 70.95L31.00 71.19L33.58 71.16L36.25 70.83L38.99 70.17L41.79 69.14L44.63 67.71L47.50 65.83L50.38 63.50L53.27 60.83L56.14 58.48L58.98 57.74L61.78 58.79L64.52 60.37L67.19 61.74L69.77 62.72L72.25 63.32L74.62 63.57L76.87 63.51L78.98 63.18L80.95 62.63L82.76 61.87L84.41 60.93L85.88 59.85L87.18 58.65L88.28 57.35L89.19 55.96L89.91 54.52L90.42 53.04L90.73 51.53L90.83 50.00L90.73 48.47L90.42 46.96L89.91 45.48L89.19 44.04L88.28 42.65L87.18 41.35L85.88 40.15L84.41 39.07L82.76 38.13L80.95 37.37L78.98 36.82L76.87 36.49L74.62 36.43L72.25 36.68L69.77 37.28L67.19 38.26L64.52 39.63L61.78 41.21L58.98 42.26L56.14 41.52L53.27 39.17L50.38 36.50L47.50 34.17L44.63 32.29L41.79 30.86L38.99 29.83L36.25 29.17L33.58 28.84L31.00 28.81L28.52 29.05L26.14 29.53L23.90 30.25L21.78 31.17L19.82 32.28L18.00 33.57L16.36 35.01L14.88 36.58L13.59 38.28L12.49 40.08L11.58 41.96L10.86 43.91L10.35 45.91L10.04 47.95Z", "l1": 57.87, "b1": 32.74, "b2": 74.57};
+const palettes = {
+  "Void":          ["#161618","#000000","#ffffff","#ffffff","#ffffff"],
+  "Eclipse":       ["#1a1a1d","#040405","#f6f6f6","#85858b","#ffffff"],
+  "Dark side":     ["#1b1b1e","#060607","#56565c","#56565c","#ffffff"],
+  "Moonrock":      ["#47474c","#212124","#e4e4e6","#a2a2a8","#ffffff"],
+  "Moonlit":       ["#fbfbfb","#d3d3d6","#0c0c0d","#0c0c0d","#0c0c0d"],
+  "Silver":        ["#f6f6f7","#cdcdd1","#111113","#7a7a80","#111113"],
+  "Eclipse Signal":   ["#1a1a1d","#040405","#f6f6f6","#85858b","#ff5a2c"],
+  "Dark side Signal": ["#1b1b1e","#060607","#56565c","#56565c","#ff5a2c"],
+};
+const stroke = (d, w, col, extra="") => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" ${extra}/>`;
+const fill = (d, col, extra="") => `<path d="${d}" fill="${col}" ${extra}/>`;
+const circle = (x, r, col, extra="") => `<circle cx="${x}" cy="50" r="${r}" fill="${col}" ${extra}/>`;
+const hole = (x, r) => `M${x-r} 50a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const mix = (a, p) => `color-mix(in oklab, ${a} ${p}%, var(--bg2))`;
+const A = "var(--a)", B = "var(--b)", P = "var(--dot)";
+const forms = {
+  "Line":     ["One clean line. The closest to the icon you picked.", () => stroke(D.big+D.small,4.5,A)+circle(D.b1,9,A)+circle(D.b2,5.5,A)+circle(D.l1,5.5,P)],
+  "Two-tone": ["Each body owns its side: big for the PC, small for the Mac.", () => stroke(D.big,5.5,A)+stroke(D.small,5.5,B)+circle(D.b1,9.5,A)+circle(D.b2,6,B)+circle(D.l1,6,P)],
+  "Solid":    ["Filled wells with the bodies cut out. The boldest one.", () => fill(D.big+hole(D.b1,9.5),A,'fill-rule="evenodd"')+fill(D.small+hole(D.b2,5.5),B,'fill-rule="evenodd"')+circle(D.l1,5.5,P,'stroke="var(--bg2)" stroke-width="3"')],
+  "Contours": ["A gravity map, with lines that also look like sound waves.", () => stroke(D.out1,2.2,A,'opacity=".45"')+stroke(D.big+D.small,3.2,A)+stroke(D.in1,2.4,A,'opacity=".8"')+circle(D.b1,8,B)+circle(D.b2,5,B)+circle(D.l1,4.5,P)],
+  "Layers":   ["The same map in stacked color. The gravity gets stronger inward.", () => fill(D.out1,mix(A,22))+fill(D.big+D.small,mix(A,46))+fill(D.in1,mix(A,72))+fill(D.in2,A)+circle(D.b1,7,B)+circle(D.b2,4.5,B)+circle(D.l1,4.5,P)],
+  "Close-up": ["A tight crop on the balance point.", () => `<g transform="translate(50 50) scale(2.15) translate(${-D.l1} -50)">`+stroke(D.big,5,A)+stroke(D.small,5,B)+circle(D.b1,9,A)+circle(D.b2,6,B)+circle(D.l1,5.6,P)+`</g>`],
+};
+const state = { form:"Solid", color:"Eclipse", tilt:true };
+const svg = f => `<svg viewBox="0 0 100 100" aria-hidden="true"><g ${state.tilt ? 'transform="rotate(-35 50 50)"' : ""}>${forms[f][1]()}</g></svg>`;
+const vars = c => { const [a,b,x,y,z] = palettes[c]; return `--bg1:${a};--bg2:${b};--a:${x};--b:${y};--dot:${z}`; };
+const tile = (f, c, px) => `<span class="tile" style="${vars(c)};${px ? `width:${px}px;height:${px}px` : ""}">${svg(f)}</span>`;
+const mono = { solid: `<path d="${D.big+hole(D.b1,10)+D.small+hole(D.b2,5.5)}" fill="currentColor" fill-rule="evenodd"/>`,
+  line: stroke(D.big+D.small,7,"currentColor")+circle(D.b1,9,"currentColor")+circle(D.l1,7,"currentColor") };
+const glyph = k => `<svg viewBox="6 6 88 88" aria-hidden="true"><g ${state.tilt ? 'transform="rotate(-35 50 50)"' : ""}>${mono[k]}</g></svg>`;
+function draw() {
+  forms_.innerHTML = Object.keys(forms).map(f => `<button class="form" data-form="${f}" aria-pressed="${f===state.form}">${tile(f,state.color)}
+    <span><strong>${f}</strong><small>${forms[f][0]}</small><span class="sizes">${tile(f,state.color,48)}${tile(f,state.color,32)}${tile(f,state.color,16)}</span></span></button>`).join("");
+  colors_.innerHTML = Object.keys(palettes).map(c => `<button class="color" data-color="${c}" aria-pressed="${c===state.color}">${tile(state.form,c)}${c}</button>`).join("");
+  menus_.innerHTML = [["#ececef","#111"],["#26272b","#fff"]].map(([b,t]) => `<span class="menu" style="background:${b};color:${t}">${glyph("line")} Audio on ${glyph("solid")} Controlling the PC</span>`).join("");
+  tilt.setAttribute("aria-pressed", state.tilt);
+  pick.innerHTML = `Tell Claude: <strong>“${state.form}, ${state.color}${state.tilt ? ", tilted" : ""}”</strong>`;
+}
+const forms_ = document.getElementById("forms"), colors_ = document.getElementById("colors"), menus_ = document.getElementById("menus");
+document.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "tilt") state.tilt = !state.tilt; else if (b.dataset.form) state.form = b.dataset.form; else state.color = b.dataset.color; draw(); };
+const q = new URLSearchParams(location.search); for (const k of ["form","color"]) if (q.get(k)) state[k] = q.get(k); if (q.has("flat")) state.tilt = false;
+draw();
+</script>
+</body>
+</html>

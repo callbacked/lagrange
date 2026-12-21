@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Lagrange works</title>
+<meta name="claude:search" content="A hand-drawn, Excalidraw-style explainer of Lagrange, a Mac menu bar app that plays a gaming PC's sound and lends it the Mac's keyboard and mouse. The reader can stall the network and watch the sound buffer adapt, or switch the keyboard to the PC. It also shows pairing, the sound path, the hotkey and the code layout.">
+<style>
+@font-face{font-family:Virgil;src:url(https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.17.6/dist/excalidraw-assets/Virgil.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#1e1e1e,#e8e8e8);--soft:light-dark(#5c5c5c,#a9a9a9);--dot:light-dark(#e3e3e3,#2a2a2a);
+--sound:light-dark(#1971c2,#74b5f2);--soundfill:light-dark(#a5d8ff,#1c4a70);--keys:light-dark(#c2410c,#ffa26b);--keysfill:light-dark(#ffd8a8,#6b3a17);--gray:light-dark(#dedede,#3a3a3a);--bad:light-dark(#c92a2a,#ff8787)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:18px/1.5 Virgil,"Segoe Print","Bradley Hand",cursive;overflow-x:clip;background:var(--bg) radial-gradient(var(--dot) 1.2px,transparent 1.4px) 0 0/22px 22px}
+main{max-width:1120px;margin:auto;padding:36px max(16px,3vw) 64px}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.08;margin:0 0 10px;font-weight:400}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 8px;font-weight:400}
+p{margin:0 0 14px;max-width:68ch}
+section{margin-top:72px}
+figure{margin:18px 0 0}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:680px;height:auto;font-family:inherit}
+svg text{fill:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:17px;min-height:46px;padding:8px 18px;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:18px 14px 20px 13px/14px 20px 13px 18px;cursor:pointer}
+button:hover{background:var(--gray)}button:focus-visible{outline:3px solid var(--sound);outline-offset:3px}
+button[aria-pressed=true]{background:var(--keysfill)}
+#live{min-width:600px}#say{min-height:3em;margin:14px 0 0}
+.soft{color:var(--soft)}
+ul{padding-left:22px;margin:0;max-width:70ch}li{margin-bottom:8px}
+</style></head><body><main>
+<h1>How Lagrange works</h1>
+<p>Your PC’s sound travels to your Mac with no stream window. Your keys and mouse travel back when you ask for it.</p>
+
+<figure><div class="scroll"><svg id="live" viewBox="0 0 1000 430" role="img" aria-label="Sound packets travel from the PC to a buffer on the Mac and then to the speakers. Keys and mouse moves can travel back."></svg></div></figure>
+<div class="controls"><button id="stall">Stall the network for 40 ms</button><button id="ctl" aria-pressed="false">Press ⌥` to control the PC</button><button id="play">Pause</button><button id="reset">Start over</button></div>
+<p id="say" aria-live="polite">Each blue dot is a 5 ms piece of sound, slowed down 100 times. The jar holds a little sound in reserve.</p>
+
+<section><h2>The jar is why it sounds smooth</h2>
+<p>Networks hiccup. A big jar hides every hiccup but adds delay. A small jar is quick but runs dry. So Lagrange keeps the jar as small as your network allows, and changes its size while you listen.</p>
+<figure><div class="scroll"><svg id="path" viewBox="0 0 1000 330" role="img" aria-label="The sound path on the Mac: unpack, jar, stretch, speakers."></svg></div></figure>
+<ul><li>The jar starts at 25 ms. After that it stays between 8 and 80 ms.</li>
+<li>It remembers the worst hiccup of the last 30 seconds, then slowly shrinks when the network is calm.</li>
+<li>If the jar gets too full or too empty, the sound plays up to 0.4% faster or slower. You can’t hear that.</li>
+<li>If it still runs dry, the sound fades out and in. It never cuts with a click.</li></ul></section>
+
+<section><h2>You pair once, in Moonlight</h2>
+<p>Pairing gives your Mac a secret key that the PC trusts. Lagrange copies it when you click “Use This PC”, and saves it only after the first connection works.</p>
+<figure><div class="scroll"><svg id="pair" viewBox="0 0 1000 300" role="img" aria-label="Moonlight's settings are copied once into the Mac keychain. Lagrange uses the keychain copy to connect to the PC, and checks the PC's certificate."></svg></div></figure>
+<p style="margin-top:14px">After that, you can delete Moonlight and Lagrange keeps working. To Sunshine they look like one device, so unpairing one unpairs both.</p></section>
+
+<section><h2>One hotkey, and no stuck keys</h2>
+<p>⌥` is Option and the key above Tab. It flips your keyboard and mouse between the two machines.</p>
+<figure><div class="scroll"><svg id="keys" viewBox="0 0 1000 330" role="img" aria-label="Two states, Mac has control and PC has control. The hotkey switches between them. A dropped connection or a password field always returns control to the Mac."></svg></div></figure></section>
+
+<section><h2>How the code fits together</h2>
+<p>Each box is one job. Arrows point at what a part uses. Nothing in the engine knows that windows exist, so the app and the command-line tool share it.</p>
+<figure><div class="scroll"><svg id="code" viewBox="0 0 1000 560" role="img" aria-label="The app and command-line tool use the session. The session uses host, audio and input. Host uses pairing. The session, audio and input use the moonlight-common-c library."></svg></div></figure></section>
+
+<section><h2>What keeps it safe</h2>
+<ul><li>The secret key lives in your Mac’s keychain. Lagrange never prints it or sends it anywhere.</li>
+<li>Before it sends any private request, Lagrange checks that the PC’s certificate is the exact one you paired with.</li>
+<li>The setup window is Swift 6 with strict thread checks. In all of our own code, a warning stops the build.</li>
+<li>The tests play fake networks, press fake keys, save a fake pairing, and draw all 15 setup screens in light and dark. The engine’s tests also run with memory checks on.</li>
+<li>The connection library is moonlight-common-c, the same one Moonlight uses. One change to it unlocks 512 kbps stereo.</li></ul>
+<p class="soft" style="margin-top:18px">Still to come: pairing with a PIN inside Lagrange, and a build that opens on other Macs.</p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script>{
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i);
+const el=(p,n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+let seed=7;
+const pen=id=>{
+  const s=$(id),r=window.rough?.svg(s);
+  const o=(x={})=>({stroke:'var(--ink)',strokeWidth:2,roughness:1.3,seed:seed++,fillStyle:'hachure',hachureGap:7,fillWeight:1.4,...x});
+  const text=(x,y,t,size=20,a='middle',c)=>{const n=el(s,'text',{x,y,'font-size':size,'text-anchor':a},t);if(c)n.style.fill=c;return n};
+  const box=(x,y,w,h,t,sub,fill)=>{
+    s.append(r?r.rectangle(x,y,w,h,o(fill?{fill}:{})):el(s,'rect',{x,y,width:w,height:h,rx:8,fill:fill||'none',stroke:'var(--ink)','stroke-width':2}));
+    if(fill)el(s,'rect',{x:x+12,y:y+h/2-(sub?30:18),width:w-24,height:sub?58:34,rx:8,fill:'var(--bg)'});
+    if(t)text(x+w/2,y+h/2+(sub?-5:7),t,21);
+    if(sub)text(x+w/2,y+h/2+20,sub,15,'middle','var(--soft)');
+  };
+  const line=(pts,c,x)=>s.append(r?r.curve(pts,o({stroke:c,...x})):el(s,'polyline',{points:pts.join(' '),fill:'none',stroke:c,'stroke-width':2}));
+  const arrow=(pts,c='var(--ink)',x={})=>{
+    line(pts,c,x);
+    const [a,b]=pts.slice(-2),g=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    for(const d of[-.5,.5])line([[b[0]-15*Math.cos(g+d),b[1]-15*Math.sin(g+d)],b],c);
+  };
+  return{s,r,o,text,box,line,arrow};
+};
+
+// The sound path
+{const p=pen('path');
+ p.box(20,90,180,110,'Unpack','Opus, 512 kbps');p.box(280,90,180,110,'The jar','8 to 80 ms','var(--soundfill)');
+ p.box(540,90,180,110,'Stretch','up to 0.4%');p.box(800,90,180,110,'Speakers','2.7 ms at a time');
+ for(const x of[205,465,725])p.arrow([[x,145],[x+35,142],[x+68,145]],'var(--sound)');
+ p.text(110,60,'from the PC',18,'middle','var(--soft)');
+ p.arrow([[630,212],[510,270],[380,212]]);p.text(505,302,'how full is it?',18);}
+
+// Pairing
+{const p=pen('pair');
+ p.box(20,70,230,110,'Moonlight','its settings');p.box(385,70,230,110,'Keychain','Lagrange’s copy','var(--gray)');p.box(750,70,230,110,'Your PC','Sunshine');
+ p.arrow([[256,125],[316,121],[378,125]]);p.text(317,103,'copy once',18);
+ p.arrow([[621,110],[682,106],[743,110]]);p.text(682,90,'“it’s me”',18);
+ p.arrow([[743,148],[682,152],[621,148]]);p.text(682,180,'“same PC?”',18);
+ p.text(500,225,'Every connection checks both sides',19,'middle','var(--soft)');}
+
+// The hotkey
+{const p=pen('keys');
+ p.box(60,110,280,110,'Mac has control','keys work as usual');p.box(660,110,280,110,'PC has control','pointer holds still here','var(--keysfill)');
+ p.arrow([[346,140],[500,95],[654,140]],'var(--keys)');p.text(500,84,'⌥`',26);
+ p.arrow([[654,190],[500,232],[346,190]],'var(--keys)');p.text(500,262,'⌥`  or the connection drops',19);
+ p.text(500,288,'or a password field is active',19);
+ p.text(800,258,'on the way back, it lets go',17,'middle','var(--soft)');p.text(800,280,'of every key you held',17,'middle','var(--soft)');}
+
+// The code
+{const p=pen('code');
+ p.box(20,30,210,84,'Setup window','Swift');p.box(395,30,210,84,'Menu bar app','app.m');p.box(770,30,210,84,'Command line','main.m');
+ p.box(320,190,360,84,'Session','connect, retry, stop','var(--gray)');
+ p.box(20,340,210,84,'Host','finds and checks the PC');p.box(395,340,210,84,'Audio','jar and speakers','var(--soundfill)');p.box(770,340,210,84,'Input','keys and mouse','var(--keysfill)');
+ p.box(20,470,210,74,'Pairing','keychain');p.box(395,470,585,74,'moonlight-common-c','talks to Sunshine');
+ p.arrow([[390,72],[312,68],[236,72]]);p.arrow([[500,118],[503,152],[500,184]]);p.arrow([[860,118],[800,190],[688,225]]);p.arrow([[150,118],[200,185],[313,220]]);
+ p.arrow([[340,278],[250,300],[150,334]]);p.arrow([[500,278],[497,306],[500,334]]);p.arrow([[660,278],[760,300],[860,334]]);
+ p.arrow([[125,428],[128,446],[125,464]]);p.arrow([[500,428],[503,446],[500,464]]);p.arrow([[875,428],[872,446],[875,464]]);
+ p.line([[10,152],[330,155],[660,150],[990,153]],'var(--soft)',{strokeLineDash:[7,9],strokeWidth:1.3});
+ p.text(985,176,'engine below this line',15,'end','var(--soft)');}
+
+// The live picture. Times are in milliseconds of real sound.
+{const p=pen('live'),s=p.s,still=matchMedia('(prefers-reduced-motion: reduce)');
+ let run=!still.matches;
+ p.box(20,70,210,170,'Your PC','a game plays');
+ p.box(610,30,370,280);p.text(795,62,'Your Mac',21);
+ p.arrow([[238,155],[420,148],[622,155]],'var(--sound)',{strokeWidth:1.5});
+ const jar={x:645,y:85,w:120,h:165,max:80};
+ const fill=el(s,'rect',{x:jar.x+4,width:jar.w-8,fill:'var(--soundfill)'}),mark=el(s,'line',{x1:jar.x-8,x2:jar.x+jar.w+8,stroke:'var(--ink)','stroke-width':2,'stroke-dasharray':'6 5'});
+ p.line([[jar.x,jar.y],[jar.x+2,jar.y+90],[jar.x,jar.y+jar.h]],'var(--ink)');p.line([[jar.x,jar.y+jar.h],[jar.x+jar.w,jar.y+jar.h]],'var(--ink)');p.line([[jar.x+jar.w,jar.y+jar.h],[jar.x+jar.w-2,jar.y+80],[jar.x+jar.w,jar.y]],'var(--ink)');
+ const count=p.text(705,284,'',19);
+ p.arrow([[775,170],[810,167],[846,170]],'var(--sound)');
+ if(p.r)s.append(p.r.polygon([[862,152],[882,152],[912,126],[912,214],[882,188],[862,188]],p.o({fill:'var(--soundfill)'})));
+ const waves=el(s,'g',{fill:'none',stroke:'var(--sound)','stroke-width':3,'stroke-linecap':'round'});
+ for(const d of['M926 150q12 20 0 40','M942 138q20 32 0 64'])el(waves,'path',{d});
+ const heard=p.text(890,248,'playing',18);
+ const back=el(s,'g');{const before=s.childNodes.length;p.arrow([[606,350],[380,385],[130,256]],'var(--keys)',{strokeWidth:1.5});p.text(395,418,'your keys and mouse',19);back.append(...[...s.childNodes].slice(before))}
+ const wire=p.text(430,120,'sound, every 5 ms',18),dots=el(s,'g');
+ let q,now,sent,level,target,playing,stallEnd,dry,control=false,last=0;
+ const reset=()=>{q=[];now=0;sent=0;level=25;target=25;playing=true;stallEnd=-1;for(const t of[-10,-5])q.push({t});dry=false};
+ const say=t=>$('say').textContent=t;
+ const step=dt=>{
+  now+=dt;
+  while(sent<=now){q.push({t:sent});sent+=5}
+  const stalled=now<stallEnd;
+  if(!stalled)while(q.length&&q[0].t+15<=now){q.shift();level=Math.min(jar.max,level+5);
+   if(!playing&&level>=target)playing=true,say('The jar refilled to its new size, so the sound is back. Stall the network again and listen for the difference.')}
+  if(playing){level-=dt;
+   if(level<=0){level=0;playing=false;dry=true;target=Math.max(target,45);say('The jar ran dry, so there was a short gap. Lagrange noticed how late the sound was, and picks a bigger jar.')}
+  }
+  if(stallEnd>0&&!stalled){stallEnd=-1;if(!dry)say('This time the jar held enough sound to cover the whole stall. You hear nothing wrong.')}
+ };
+ const draw=()=>{
+  const y=v=>jar.y+jar.h-v/jar.max*jar.h,stalled=now<stallEnd;
+  fill.setAttribute('y',y(level));fill.setAttribute('height',Math.max(0,level/jar.max*jar.h));
+  mark.setAttribute('y1',y(target));mark.setAttribute('y2',y(target));
+  count.textContent=Math.round(level)+' ms saved';heard.textContent=playing?'playing':'gap';heard.style.fill=playing?'':'var(--bad)';
+  waves.style.display=playing?'':'none';
+  wire.textContent=stalled?'network stalled':'sound, every 5 ms';wire.style.fill=stalled?'var(--bad)':'';
+  back.style.opacity=control?1:.18;
+  const all=[];
+  {
+   let limit=1;
+   for(const d of q){const f=Math.min((now-d.t)/15,limit);if(f>=0)all.push([242+f*375,155-8*Math.sin(f*3.14),'var(--sound)',7]);if(stalled)limit=Math.max(0,Math.min(limit,f)-.045)}
+   if(control)for(let i=0;i<5;i++){const f=(now/18+i/5)%1,u=1-f;all.push([u*u*606+2*u*f*400+f*f*130,u*u*350+2*u*f*425+f*f*256,'var(--keys)',6])}
+  }
+  while(dots.childNodes.length<all.length)el(dots,'circle');
+  while(dots.childNodes.length>all.length)dots.lastChild.remove();
+  all.forEach(([x,y,c,r],i)=>{const n=dots.childNodes[i];n.setAttribute('cx',x);n.setAttribute('cy',y);n.setAttribute('r',r);n.setAttribute('fill',c)});
+ };
+ const setRun=v=>{run=v;$('play').textContent=run?'Pause':'Play'};
+ const tick=t=>{if(run){step(Math.min(t-last,60)/100);draw()}last=t;requestAnimationFrame(tick)};
+ $('play').onclick=()=>setRun(!run);
+ $('stall').onclick=()=>{if(now<stallEnd)return;setRun(true);stallEnd=now+40;dry=false;say('Nothing gets through. The Mac keeps playing from the jar while the sound piles up on the way.')};
+ $('ctl').onclick=()=>{control=!control;draw();$('ctl').setAttribute('aria-pressed',control);$('ctl').textContent=control?'Press ⌥` to come back':'Press ⌥` to control the PC';say(control?'Your keys and mouse now go to the PC. The sound keeps playing here.':'Your keys and mouse are back on this Mac.')};
+ $('reset').onclick=()=>{reset();draw();say('Back to a fresh start, with 25 ms in the jar.')};
+ setRun(run);reset();draw();requestAnimationFrame(t=>{last=t;tick(t)});
+}
+}</script></body></html>

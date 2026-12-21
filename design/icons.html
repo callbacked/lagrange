@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagrange icon options</title>
+<style>
+:root { --page:#f3f2ee; --text:#1c1d20; --soft:#666a70; --line:#d9d7d0; --card:#fff;
+  --bg1:#22283a; --bg2:#10131d; --ink:#f5f0e6; --dot:#ff8a3d; }
+@media (prefers-color-scheme: dark) { :root { --page:#17181b; --text:#eeede9; --soft:#a0a3a9; --line:#33353a; --card:#202226; } }
+body[data-theme=paper] { --bg1:#fbf6ea; --bg2:#ece3d0; --ink:#1d2433; --dot:#e2552b; }
+body[data-theme=cobalt] { --bg1:#2f62f0; --bg2:#1a3fbd; --ink:#ffffff; --dot:#ffd34d; }
+body[data-theme=forest] { --bg1:#1f4a40; --bg2:#0e2a25; --ink:#eaf4e4; --dot:#ffb25b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15px/1.5 -apple-system,system-ui,sans-serif; }
+main { max-width:1160px; margin:auto; padding:40px 24px 110px; }
+h1 { font-size:28px; margin:0 0 4px; letter-spacing:-.02em; }
+p { margin:0; color:var(--soft); }
+.themes { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 26px; }
+button { font:inherit; color:inherit; cursor:pointer; }
+.themes button { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 14px; }
+.themes button[aria-pressed=true] { border-color:var(--text); font-weight:600; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:18px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; text-align:left; display:flex; flex-direction:column; justify-content:flex-start; width:100%; }
+.card[aria-pressed=true] { outline:3px solid #ff8a3d; outline-offset:-1px; }
+button:focus-visible { outline:3px solid #3d7dff; outline-offset:2px; }
+.tile { display:inline-block; border-radius:22.5%; background:linear-gradient(var(--bg1),var(--bg2)); color:var(--ink); flex:none; }
+.tile svg { display:block; width:100%; height:100%; }
+.big { width:148px; height:148px; display:block; margin:0 auto 18px; box-shadow:0 8px 20px #0003; }
+.sizes { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:14px; }
+.bar { display:flex; border-radius:6px; overflow:hidden; margin-bottom:16px; }
+.bar span { flex:1; height:28px; display:flex; align-items:center; justify-content:center; gap:14px; font-size:12px; }
+.bar svg { width:20px; height:20px; --dot:currentColor; }
+.light { background:#e9e9ec; color:#111; } .dark { background:#2a2b30; color:#fff; }
+.card strong { display:block; font-size:17px; }
+.card em { white-space:nowrap; font-style:normal; font-size:13px; font-weight:500; color:var(--soft); }
+.card small { display:block; font-size:14px; color:var(--soft); margin-top:2px; }
+footer { position:fixed; inset:auto 0 0; background:var(--card); border-top:1px solid var(--line); padding:16px 24px; text-align:center; }
+</style>
+</head>
+<body data-theme="night">
+<main>
+<h1>Lagrange icon options</h1>
+<p>A Lagrange point is where two bodies balance. Here, the bodies are your PC and your Mac.</p>
+<div class="themes" id="themes"></div>
+<div class="grid" id="grid"></div>
+</main>
+<footer id="pick" aria-live="polite">Click an icon to pick it.</footer>
+<script>
+const s = (w, d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const c = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor"/>`;
+const dot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--dot)"/>`;
+const icons = [
+ ["A", "Orbit headphones", "Two bodies are the ear cups. The orbit is the headband.",
+  s(5.5, "M28 58V50A22 22 0 0 1 72 50V58") + c(28,60,13.5) + c(72,60,8.5) + dot(53.5,60,4.5)],
+ ["B", "Balance", "Big body, small body, and the point between them.",
+  c(35,50,18) + c(78,50,8) + dot(62,50,4.5)],
+ ["C", "Gravity well", "The real curve around two bodies. It crosses at the balance point.",
+  s(4.5, "M58 50C48 21 13 21 13 50C13 79 48 79 58 50C64 33 88 33 88 50C88 67 64 67 58 50Z") + c(33,50,9.5) + c(75.5,50,5) + dot(58,50,5.5)],
+ ["D", "Play triangle", "Two bodies and a Lagrange point always form this triangle. It is also a play button.",
+  s(5, "M33 27V73L73 50Z") + c(33,27,12) + c(33,73,8.5) + dot(73,50,8)],
+ ["E", "L signal", "The letter L, with sound that spreads from its corner.",
+  s(9, "M29 22V72H79") + s(6, "M46 38A17 17 0 0 1 63 55") + s(6, "M46 22A33 33 0 0 1 79 55") + dot(47,54,6)],
+ ["F", "Sound in orbit", "Audio levels are the planet. The Mac is its satellite.",
+  s(4.5, "M66 24.3A30.5 30.5 0 1 0 77.7 37") + s(6, "M38 45V55") + s(6, "M50 37V63") + s(6, "M62 45V55") + dot(74,28,6.5)],
+ ["G", "Moon catch", "A nod to Moonlight, with a point held in its curve.",
+  `<path d="M55 19A32 32 0 1 0 81 59A26 26 0 0 1 55 19Z" fill="currentColor"/>` + dot(71,37,7)],
+ ["H", "Five points", "The full map: one orbit and all five Lagrange points.",
+  s(3.5, "M50 20A30 30 0 1 1 49.9 20Z") + c(50,50,10) + c(80,50,6.5) + dot(20,50,4.5) + dot(65,24,4.5) + dot(65,76,4.5) + dot(68,50,3) + dot(92,50,3)],
+];
+const themes = { night:"Night", paper:"Paper", cobalt:"Cobalt", forest:"Forest" };
+let theme = "night", choice = null;
+const svg = i => `<svg viewBox="0 0 100 100" aria-hidden="true">${i[3]}</svg>`;
+const tile = (i, px) => `<span class="tile" style="width:${px}px;height:${px}px">${svg(i)}</span>`;
+grid.innerHTML = icons.map(i => `<button class="card" data-id="${i[0]}" aria-pressed="false">
+ <span class="tile big">${svg(i)}</span>
+ <span class="sizes">${tile(i,64)}${tile(i,32)}${tile(i,16)}</span>
+ <span class="bar"><span class="light">${svg(i)} 9:41</span><span class="dark">${svg(i)} 9:41</span></span>
+ <strong>${i[0]}. ${i[1]} ${i[0] === "A" ? "<em>my pick</em>" : ""}</strong><small>${i[2]}</small></button>`).join("");
+document.getElementById("themes").innerHTML = Object.entries(themes).map(([k, v]) => `<button data-theme="${k}" aria-pressed="${k === theme}">${v}</button>`).join("");
+document.onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.theme) { theme = b.dataset.theme; document.body.dataset.theme = theme; } else choice = b.dataset.id;
+  document.querySelectorAll(".themes button").forEach(x => x.setAttribute("aria-pressed", x.dataset.theme === theme));
+  document.querySelectorAll(".card").forEach(x => x.setAttribute("aria-pressed", x.dataset.id === choice));
+  if (choice) pick.innerHTML = `Tell Claude: <strong>“${choice}, ${themes[theme]}”</strong>`;
+};
+</script>
+</body>
+</html>
