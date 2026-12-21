@@ -162,7 +162,12 @@ final class MainWindow: NSObject, NSWindowDelegate {
         case .openMoonlight:
             if let moonlightURL { NSWorkspace.shared.openApplication(at: moonlightURL, configuration: .init()) }
         case .quitMoonlight:
-            NSRunningApplication.runningApplications(withBundleIdentifier: Self.moonlightID).forEach { $0.terminate() }
+            guard !model.input.quittingMoonlight else { return }
+            model.input.quittingMoonlight = true
+            Task {
+                await quitApp(bundleID: Self.moonlightID)
+                model.input.quittingMoonlight = false
+            }
         case .getMoonlight:
             if let site = URL(string: "https://moonlight-stream.org") { NSWorkspace.shared.open(site) }
         case .allowAccess:

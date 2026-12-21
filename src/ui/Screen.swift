@@ -24,6 +24,7 @@ struct ScreenInput: Equatable, Sendable {
     var isSetUp = false
     var moonlightInstalled = true
     var moonlightOpen = false
+    var quittingMoonlight = false
     var connection = Connection.connecting
     var route: String?
     var stats: Stats?
@@ -147,6 +148,10 @@ struct Screen: Equatable, Sendable {
     }
 
     private static func waitingForMoonlight(_ input: ScreenInput) -> Self {
+        if input.quittingMoonlight {
+            return Self(.approaching, "Quitting Moonlight", "This takes a few seconds.",
+                        secondary: Button(title: "Close", action: .close), isWorking: true)
+        }
         let quit = Button(title: "Quit Moonlight", action: .quitMoonlight)
         return input.isSetUp
             ? Self(.approaching, "Moonlight has the sound", "Lagrange takes over when you quit Moonlight.",

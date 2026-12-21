@@ -46,6 +46,7 @@ struct ScreenTest {
         ("switch", input { $0.isSetUp = true; $0.foundPCs = ["GAMING-PC", "LIVING-ROOM"]; $0.currentPC = 0 }),
         ("off", input(.off) { $0.isSetUp = true }),
         ("moonlight-playing", input(.off) { $0.isSetUp = true; $0.moonlightOpen = true }),
+        ("moonlight-quitting", input(.off) { $0.isSetUp = true; $0.moonlightOpen = true; $0.quittingMoonlight = true }),
         ("long-name", input(.connected) { $0.chosenPC = "A-VERY-LONG-COMPUTER-NAME-FOR-A-SMALL-ROW-1234" }),
     ]
 

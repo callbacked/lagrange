@@ -73,8 +73,8 @@ add_custom_command(OUTPUT ${ui_header_dir}/ui.o ${ui_header_dir}/LagrangeUI-Swif
   COMMAND ${swiftc} ${swift_flags} -module-name LagrangeUI -emit-object -o ${ui_header_dir}/ui.o
     -emit-objc-header-path ${ui_header_dir}/LagrangeUI-Swift.h -import-objc-header ${ui}/bridge.h
     -I ${CMAKE_CURRENT_SOURCE_DIR}/src -I ${CMAKE_CURRENT_SOURCE_DIR}/vendor/moonlight-common-c/src
-    ${views} ${ui}/MainWindow.swift
-  DEPENDS ${views} ${ui}/MainWindow.swift ${ui}/bridge.h ${core_headers} VERBATIM)
+    ${views} ${ui}/MainWindow.swift ${ui}/QuitApp.swift
+  DEPENDS ${views} ${ui}/MainWindow.swift ${ui}/QuitApp.swift ${ui}/bridge.h ${core_headers} VERBATIM)
 
 # The app.
 set(resources assets/Lagrange.icns assets/MenuAudio.svg assets/MenuControl.svg)
