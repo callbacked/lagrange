@@ -4,6 +4,12 @@
 
 a supplemental tool for moonlight that streams only audio and input
 
+
+
+https://github.com/user-attachments/assets/01bc39b9-971e-4e0a-bf5e-d601ac605d83
+
+
+
 i use moonlight a lot when i'm away, but at my desk my macbook sits right in front of my pc. i could plug it into my gaming monitor and run moonlight, but the picture quality isn't the same as having the pc on displayport, and i'd have to unplug my macbook every time i leave. i don't want two sets of peripherals either. so i made this to switch between them whenever, and i can still grab my macbook and go
 
 your pc's sound plays on your mac. press <kbd>option</kbd> + <kbd>`</kbd> to move your keyboard and mouse to the pc, and again to come back. text you copy on your mac pastes on the pc with <kbd>ctrl</kbd> + <kbd>v</kbd>. if you want the full stream, switch to moonlight from the menu bar.
